@@ -120,6 +120,8 @@ Respond with the JSON structure only."""
             temperature=0.3,
             max_tokens=2048
         )
+
+        print("PlannerAgent response:", response)
         
         # Parse JSON response
         return self._parse_json_response(response)

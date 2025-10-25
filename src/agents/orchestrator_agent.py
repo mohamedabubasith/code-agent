@@ -113,9 +113,10 @@ class OrchestratorAgent:
             
             if self.check_cancellation():
                 raise TaskCancelledException("Task cancelled during planning")
-            
+            print("Planning completed. Project name:", plan)
             # Phase 2: Setup
             await self._setup_phase(plan)
+            print("Project setup completed at", self.project_path)  
             
             if self.check_cancellation():
                 raise TaskCancelledException("Task cancelled during setup")
@@ -290,12 +291,15 @@ class OrchestratorAgent:
                         {"error_summary": previous_error[:200]}
                     )
                 
+                print("Generating code... milestone:", milestone)
                 # Generate code
                 code = self.code_generator_agent.execute(
                     milestone,
                     is_fix=(attempt > 0),
                     previous_error=previous_error
                 )
+                print("Code generated: ", code[:100], "...")
+
                 
                 await self.emit(
                     WSEventType.CODE_GENERATION_COMPLETE,

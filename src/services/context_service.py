@@ -55,6 +55,11 @@ class ContextService:
         self.conversation_history: List[Dict[str, Any]] = []
         
         logger.info(f"Context service initialized for: {project_path}")
+
+    def file_exists(self, file_path: str) -> bool:
+        """Check if file is tracked in context"""
+        relative_path = self._get_relative_path(file_path)
+        return relative_path in self.files
     
     def register_file(
         self, 
