@@ -1,18 +1,21 @@
 [project]
 name = "code-agent"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "AI-powered coding agent with NVIDIA models and Haystack"
 requires-python = ">=3.10"
 dependencies = [
-    "aiohttp",
     "fastapi",
-    "openai",
+    "uvicorn",
+    "websockets",
+    "haystack-ai",
     "pydantic",
     "pydantic-settings",
     "python-dotenv",
-    "requests",
-    "tenacity",
-    "uvicorn[standard]",
-    "websockets",
+    "openai",
+    "haystack-experimental"
+]
+
+[tool.uv.workspace]
+members = [
+    "generated_projects/1aeeacb0-8b51-43d0-99fe-8e3bad7d5a95/python-rest-api",
 ]
