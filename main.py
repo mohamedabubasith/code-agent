@@ -16,8 +16,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Ensure generated projects folder exists
-os.makedirs(settings.GENERATED_PROJECTS_FOLDER, exist_ok=True)
+# Ensure base projects folder exists
+os.makedirs(settings.BASE_PROJECTS_FOLDER, exist_ok=True)
 
 # Health check endpoint
 @app.get("/")
@@ -38,14 +38,14 @@ if __name__ == "__main__":
     import uvicorn
     
     print("🚀 Starting Code Agent Server...")
-    print("📁 Generated files will be saved to:", settings.GENERATED_PROJECTS_FOLDER)
+    print("📁 Base projects folder:", settings.BASE_PROJECTS_FOLDER)
     print("🌐 Server will be available at: http://localhost:8000")
     print("🔌 WebSocket endpoint: ws://localhost:8000/ws/agent")
     print("\n" + "="*50 + "\n")
     
     uvicorn.run(
-        "main:app",
+        app,
         host="0.0.0.0",
         port=8000,
-        reload=False  # Disabled for stability
+        reload=False
     )
