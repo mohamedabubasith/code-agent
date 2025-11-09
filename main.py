@@ -1,46 +1,51 @@
+import os
 from fastapi import FastAPI, WebSocket
-from services.websocket import WebSocketHandler
-from config import settings
-import logging
+from fastapi.middleware.cors import CORSMiddleware
+from src.config import settings
+from src.api.websocket import websocket_endpoint
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+# Initialize FastAPI app
+app = FastAPI(title="Multi-Agent Code Generator", version="1.0.0")
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-app = FastAPI(title="AI Coding Agent")
-handler = WebSocketHandler()
+# Ensure generated projects folder exists
+os.makedirs(settings.GENERATED_PROJECTS_FOLDER, exist_ok=True)
 
-
-@app.websocket("/ws/code-agent")
-async def websocket_endpoint(websocket: WebSocket):
-    await handler.handle_connection(websocket)
-
-
+# Health check endpoint
 @app.get("/")
 async def root():
     return {
-        "message": "🤖 AI Coding Agent",
-        "model": settings.nvidia_model,
-        "endpoint": "/ws/code-agent",
-        "status": "online"
+        "status": "running",
+        "service": "Multi-Agent Code Generator",
+        "version": "1.0.0"
     }
 
+# WebSocket endpoint
+@app.websocket("/ws/agent")
+async def websocket_route(websocket: WebSocket):
+    await websocket_endpoint(websocket)
 
-@app.get("/health")
-async def health():
-    return {"status": "healthy", "model": settings.nvidia_model}
-
-
+# Run server when executed directly
 if __name__ == "__main__":
     import uvicorn
+    
+    print("🚀 Starting Code Agent Server...")
+    print("📁 Generated files will be saved to:", settings.GENERATED_PROJECTS_FOLDER)
+    print("🌐 Server will be available at: http://localhost:8000")
+    print("🔌 WebSocket endpoint: ws://localhost:8000/ws/agent")
+    print("\n" + "="*50 + "\n")
+    
     uvicorn.run(
-        app,
+        "main:app",
         host="0.0.0.0",
         port=8000,
-        ws_ping_interval=settings.websocket_ping_interval,
-        ws_ping_timeout=settings.websocket_ping_timeout,
-        timeout_keep_alive=120,
-        log_level="info"  # Enable logging
+        reload=False  # Disabled for stability
     )
